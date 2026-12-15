@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentoria CS2 — renz0rd</title>
+<meta name="description" content="Análise do jogo de renz0rd no CS2: temporada, mecânica comparada com o lobby, estilo de jogo e plano até os 25k.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root{--bg:#0b0d10;--panel:#12161b;--panel2:#171c22;--line:#262d36;--fg:#e8ecf1;--muted:#8a94a1;--amber:#f2a33a;--you:#de7f26;--lobby:#5f6b7a;--good:#4cc38a;--bad:#ef5a5a;--ct:#6aa7e0;--tr:#e0a43a;--head:'Rajdhani',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--amber)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.nav{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:52px;overflow-x:auto;white-space:nowrap}
+.nav b{font-family:var(--head);font-weight:700;letter-spacing:.12em;color:var(--amber);font-size:15px}
+.nav a{font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--fg)}
+.hero{padding:56px 0 28px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.hero svg.xh{width:84px;height:84px}
+.eyebrow{font-family:var(--head);font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-size:13px;margin:0}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(30px,4.6vw,52px);line-height:1.02;margin:10px 0 14px;text-transform:uppercase;letter-spacing:.01em}
+.lead{font-size:18px;max-width:780px;color:#cfd6de;margin:0}
+.lead b{color:var(--amber);font-weight:600}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);padding:3px 10px;border-radius:2px}
+.chip.on{color:var(--amber);border-color:rgba(242,163,58,.45)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 0}
+.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:3px;padding:18px;min-width:0}
+.card::before,.card::after{content:"";position:absolute;width:12px;height:12px;border-color:var(--amber);border-style:solid;opacity:.85}
+.card::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.k{font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--muted);margin:0}
+.v{font-family:var(--head);font-weight:700;font-size:42px;line-height:1.05;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:12px;margin:4px 0 0}
+section{margin-top:64px}
+.sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.sh .i{font-family:var(--head);font-weight:700;color:var(--amber);font-size:15px;letter-spacing:.1em;white-space:nowrap}
+.sh h2{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:26px;margin:0}
+.find{font-size:17px;color:#cfd6de;max-width:820px;margin:0 0 6px}
+.find b,.p b{color:var(--amber);font-weight:600}
+.p{max-width:820px;margin:0 0 12px;color:#c3cad3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin-top:14px}
+.grid.g23{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@media (max-width:960px){.grid.g23{grid-template-columns:1fr}}
+h3{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:15px;margin:0 0 8px;color:var(--fg)}
+.chart{position:relative;min-height:260px}
+.chart svg{display:block;overflow:visible}
+.tw{overflow-x:auto}
+.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.t th{font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.t td{padding:8px;border-bottom:1px solid rgba(38,45,54,.7);vertical-align:top}
+.t tr:hover td{background:rgba(242,163,58,.04)}
+.t .n{text-align:right;white-space:nowrap}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.list{margin:0;padding-left:18px}.list li{margin-bottom:8px}
+.list b{color:var(--fg)}
+.tag{display:inline-block;font-family:var(--head);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12px;border:1px solid var(--line);border-radius:2px;padding:2px 8px;margin:0 6px 8px 0;color:var(--muted)}
+.tag.ct{color:var(--ct);border-color:rgba(106,167,224,.4)}.tag.tr{color:var(--tr);border-color:rgba(224,164,58,.4)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px;font-family:var(--head);letter-spacing:.08em;text-transform:uppercase}
+.sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;z-index:3;background:#0f1317;border:1px solid var(--amber);padding:7px 10px;font-size:12px;line-height:1.45;max-width:260px;color:var(--muted)}
+.tip .h{color:var(--fg);font-weight:600}
+.ax text{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.ax line,.ax path{stroke:#3a434e}
+.gl line{stroke:#1e242b}
+.ref{stroke:#8a94a1;stroke-width:1.2;stroke-dasharray:4 4}
+.band{fill:#8a94a1;opacity:.1}
+.reflab,.axlab{fill:var(--muted);font-size:11px}
+.val{fill:var(--fg);font-size:11px;font-variant-numeric:tabular-nums}
+.cat{fill:var(--fg);font-size:12px}
+details{margin-top:64px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+footer{color:var(--muted);font-size:12px;margin:40px 0 32px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:640px){.hero{grid-template-columns:1fr;padding-top:32px}.hero svg.xh{width:56px;height:56px}.v{font-size:34px}.card{padding:14px}.sh h2{font-size:22px}.t{font-size:13px}.t td,.t th{padding:7px 6px}}
+.t td.nw{white-space:nowrap}
+@media print{.nav{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Seções"><div class="wrap">
+  <b>MENTORIA CS2</b>
+  <a href="#temporada">Temporada</a><a href="#teto">Teto</a><a href="#mecanica">Mecânica</a><a href="#mortes">Mortes</a><a href="#estilo">Estilo</a><a href="#pro">Pro</a><a href="#sensibilidade">Sensibilidade</a><a href="#metas">Metas</a><a href="#metodo">Método</a>
+</div></nav>
+
+<main class="wrap">
+<header class="hero">
+  <svg class="xh" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="38" fill="none" stroke="#f2a33a" stroke-opacity=".35" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="22" fill="none" stroke="#f2a33a" stroke-opacity=".2" stroke-width="1"/>
+    <g stroke="#f2a33a" stroke-width="4" stroke-linecap="square">
+      <line x1="50" y1="14" x2="50" y2="38"/><line x1="50" y1="62" x2="50" y2="86"/>
+      <line x1="14" y1="50" x2="38" y2="50"/><line x1="62" y1="50" x2="86" y2="50"/>
+    </g>
+    <circle cx="50" cy="50" r="2.5" fill="#f2a33a"/>
+  </svg>
+  <div>
+    <p class="eyebrow">renz0rd // antigo REEN // Premier Season 5</p>
+    <h1>Rifler preciso, acima do lobby, perdendo duelos na velocidade de correção da mira</h1>
+    <p class="lead">CS Rating de <b>17.315</b> e rating HLTV de <b>1,33</b> na temporada. A mira chega bem colocada, mas leva <b>78 ms</b> a mais que o lobby para causar o primeiro dano.</p>
+    <div class="status"><span class="chip on">Atualizado em 15/12/2026</span><span class="chip">Meta: 20k</span><span class="chip">Alvo: 25k</span></div>
+  </div>
+</header>
+
+<div class="tiles" id="resumo">
+  <div class="card"><p class="k">CS Rating</p><p class="v">17.315</p><p class="sub">Premier Season 5</p></div>
+  <div class="card"><p class="k">Rating HLTV</p><p class="v">1,33</p><p class="sub">média da temporada</p></div>
+  <div class="card"><p class="k">K/D</p><p class="v">1,32</p><p class="sub">kills por morte</p></div>
+  <div class="card"><p class="k">ADR</p><p class="v">89</p><p class="sub">dano por round</p></div>
+  <div class="card"><p class="k">HS</p><p class="v">56%</p><p class="sub">kills com tiro na cabeça</p></div>
+  <div class="card"><p class="k">Vitórias</p><p class="v">63%</p><p class="sub">em 43 partidas registradas</p></div>
+</div>
+
+<section id="temporada">
+  <div class="sh"><span class="i">01 //</span><h2>Temporada</h2></div>
+  <p class="find">O rating sobe rápido desde novembro, enquanto o rendimento por partida cai bloco a bloco, como é de esperar quando os adversários ficam mais fortes.</p>
+  <div class="card"><h3>CS Rating depois de cada partida</h3><div class="chart" id="ch-rating"></div></div>
+  <div class="grid g23">
+    <div class="card"><h3>Desempenho por período</h3><div class="tw"><table class="t "><thead><tr><th class="">Período</th><th class="n">Partidas</th><th class="n">Rating HLTV</th><th class="n">ADR</th><th class="n">HS (%)</th></tr></thead><tbody><tr><td class="">6/out a 8/nov</td><td class="n">15</td><td class="n">1,44</td><td class="n">100</td><td class="n">58</td></tr><tr><td class="">10 a 22/nov</td><td class="n">14</td><td class="n">1,35</td><td class="n">87</td><td class="n">60</td></tr><tr><td class="">24/nov a 13/dez</td><td class="n">14</td><td class="n">1,21</td><td class="n">80</td><td class="n">54</td></tr></tbody></table></div></div>
+    <div class="card"><h3>Mapas</h3><div class="tw"><table class="t "><thead><tr><th class="">Mapa</th><th class="n">Partidas</th><th class="n">Vitórias (%)</th><th class="n">Rating</th><th class="n">ADR</th><th class="n">Rounds TR (%)</th><th class="n">Rounds CT (%)</th></tr></thead><tbody><tr><td class="">Inferno</td><td class="n">15</td><td class="n">60</td><td class="n">1,31</td><td class="n">85</td><td class="n">58</td><td class="n">53</td></tr><tr><td class="">Dust2</td><td class="n">9</td><td class="n">67</td><td class="n">1,45</td><td class="n">94</td><td class="n">46</td><td class="n">64</td></tr><tr><td class="">Mirage</td><td class="n">8</td><td class="n">75</td><td class="n">1,34</td><td class="n">95</td><td class="n">57</td><td class="n">57</td></tr><tr><td class="">Nuke</td><td class="n">5</td><td class="n">40</td><td class="n">1,25</td><td class="n">90</td><td class="n">57</td><td class="n">46</td></tr><tr><td class="">Cache</td><td class="n">3</td><td class="n">100</td><td class="n">1,34</td><td class="n">89</td><td class="n">81</td><td class="n">67</td></tr><tr><td class="">Ancient</td><td class="n">2</td><td class="n">50</td><td class="n">1,39</td><td class="n">91</td><td class="n">33</td><td class="n">53</td></tr><tr><td class="">Anubis</td><td class="n">1</td><td class="n">0</td><td class="n">0,83</td><td class="n">55</td><td class="n">17</td><td class="n">63</td></tr></tbody></table></div><p class="note">Nuke fica no veto por enquanto, principalmente pelo CT.</p></div>
+  </div>
+</section>
+
+<section id="teto">
+  <div class="sh"><span class="i">02 //</span><h2>Onde a curva achata</h2></div>
+  <p class="find">A cada mil pontos de CS Rating, o rating HLTV por partida muda <b>-0,077</b>. Hoje a tendência está em <b>1,11</b> e chega a 1,0, onde você para de ganhar mais do que perde, perto de <b>18.700</b> pontos.</p>
+  <p class="p">Metade das simulações fica entre 17.900 e 19.900. É uma estimativa grosseira, feita com 35 partidas.</p>
+  <div class="grid">
+    <div class="card"><h3>Rating HLTV contra o CS Rating antes da partida</h3><div class="chart" id="ch-teto"></div><p class="note">Linha tracejada laranja: tendência. Faixa sombreada: metade das simulações para o ponto em que a tendência cruza 1,0.</p></div>
+    <div class="card"><h3>Marcos do Premier</h3><div class="tw"><table class="t "><thead><tr><th class="">Marco</th><th class="n">CS Rating</th><th class="n">Nesse nível ou acima (%)</th><th class="">Fonte</th></tr></thead><tbody><tr><td class="">Mediana do Premier</td><td class="n">11.300</td><td class="n">50</td><td class=""><a href="https://turbosmurfs.gg/article/cs2-rank-distribution" target="_blank" rel="noopener noreferrer">turbosmurfs</a></td></tr><tr><td class="">15.000</td><td class="n">15.000</td><td class="n">30</td><td class=""><a href="https://turbosmurfs.gg/article/cs2-rank-distribution" target="_blank" rel="noopener noreferrer">turbosmurfs</a></td></tr><tr><td class="">Início dos 10% melhores *</td><td class="n">17.388</td><td class="n">10</td><td class=""><a href="https://metabot.gg/en/cs2/ranks" target="_blank" rel="noopener noreferrer">metabot</a></td></tr><tr><td class="">20.000</td><td class="n">20.000</td><td class="n">10,3</td><td class=""><a href="https://turbosmurfs.gg/article/cs2-rank-distribution" target="_blank" rel="noopener noreferrer">turbosmurfs</a></td></tr><tr><td class="">Início dos 5% melhores *</td><td class="n">19.999</td><td class="n">5</td><td class=""><a href="https://metabot.gg/en/cs2/ranks" target="_blank" rel="noopener noreferrer">metabot</a></td></tr><tr><td class="">Início do 1% melhor *</td><td class="n">23.412</td><td class="n">1</td><td class=""><a href="https://metabot.gg/en/cs2/ranks" target="_blank" rel="noopener noreferrer">metabot</a></td></tr></tbody></table></div><p class="note">* Amostra menor: 1.192 jogadores no metabot, contra 3,1 milhões no turbosmurfs. A Valve não publica a distribuição, então os sites divergem. O Global Elite da época do CS:GO ficava perto do 1% de cima.</p></div>
+  </div>
+</section>
+
+<section id="mecanica">
+  <div class="sh"><span class="i">03 //</span><h2>Mecânica</h2></div>
+  <p class="find">A mira está no lugar; a correção é lenta. Você leva <b>406 ms</b> entre avistar o inimigo e causar dano, contra <b>328 ms</b> do lobby.</p>
+  <p class="p">O intervalo de 95% da diferença vai de 31 a 125 ms, e tirando qualquer uma das demos ela fica entre 62 e 94 ms. Com a mira já na cabeça, a diferença é de 39 ms, que pode ser variação aleatória. Corrigindo de 2° a 5° sobe para 94 ms, e de 5° a 10° para 172 ms.</p>
+  <div class="grid">
+    <div class="card"><h3>Tempo até o dano por correção da mira</h3><div class="chart" id="ch-faixas"></div><p class="note">Na faixa de 10° ou mais há poucos duelos seus, então ela não permite conclusão.</p></div>
+    <div class="card"><h3>Partida a partida</h3><div class="tw"><table class="t "><thead><tr><th class="">Mapa</th><th class="">Quando</th><th class="n">Você (ms)</th><th class="n">Lobby (ms)</th><th class="n">Posição</th></tr></thead><tbody><tr><td class="">Nuke</td><td class="">Premier, 04/11</td><td class="n">406</td><td class="n">383</td><td class="n">7º de 10</td></tr><tr><td class="">Mirage</td><td class="">Premier, 24/11</td><td class="n">422</td><td class="n">305</td><td class="n">8º de 10</td></tr><tr><td class="">Inferno</td><td class="">Premier, 28/11</td><td class="n">453</td><td class="n">305</td><td class="n">10º de 10</td></tr><tr><td class="">Cobblestone</td><td class="">Competitivo</td><td class="n">430</td><td class="n">324</td><td class="n">10º de 10</td></tr><tr><td class="">Dust2</td><td class="">Premier, 02/12</td><td class="n">375</td><td class="n">324</td><td class="n">8º de 10</td></tr><tr><td class="">Ancient</td><td class="">Premier, 10/12</td><td class="n">273</td><td class="n">328</td><td class="n">2º de 10</td></tr></tbody></table></div><h3 style="margin-top:18px">Por distância entre os jogadores</h3><div class="tw"><table class="t "><thead><tr><th class="">Distância</th><th class="n">Você (ms)</th><th class="n">Lobby (ms)</th><th class="n">Seus duelos</th></tr></thead><tbody><tr><td class="">até 500 u</td><td class="n">328</td><td class="n">312</td><td class="n">39</td></tr><tr><td class="">500 a 1.000 u</td><td class="n">438</td><td class="n">312</td><td class="n">49</td></tr><tr><td class="">1.000 a 1.500 u</td><td class="n">453</td><td class="n">344</td><td class="n">37</td></tr><tr><td class="">mais de 1.500 u</td><td class="n">297</td><td class="n">438</td><td class="n">15</td></tr></tbody></table></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Você contra o lobby</h3><div class="tw"><table class="t "><thead><tr><th class="">Métrica</th><th class="n">Você</th><th class="n">Lobby</th><th class="">Unidade</th><th class="">Comparação</th></tr></thead><tbody><tr><td class="">Tempo até o dano (mediana)</td><td class="n">406</td><td class="n">328</td><td class="">ms</td><td class="nw bad">pior que o lobby</td></tr><tr><td class="">Distância da mira à cabeça ao avistar</td><td class="n">2,3</td><td class="n">2,7</td><td class="">°</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">Mira a menos de 2° da cabeça</td><td class="n">46</td><td class="n">39</td><td class="">%</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">Primeiros tiros de rifle em movimento</td><td class="n">11</td><td class="n">35</td><td class="">%</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">Duelos que viram kill quando você acerta primeiro</td><td class="n">84</td><td class="n">74</td><td class="">%</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">Primeiros duelos do round vencidos</td><td class="n">63</td><td class="n">47</td><td class="">%</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">Mortes trocadas por um colega</td><td class="n">12</td><td class="n">17</td><td class="">%</td><td class="nw bad">pior que o lobby</td></tr><tr><td class="">Trocas feitas por round</td><td class="n">0,14</td><td class="n">0,11</td><td class="">por round</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">Granadas por round</td><td class="n">1,05</td><td class="n">1,47</td><td class="">por round</td><td class="nw bad">pior que o lobby</td></tr><tr><td class="">Dano por HE</td><td class="n">5,2</td><td class="n">7,9</td><td class="">de dano</td><td class="nw bad">pior que o lobby</td></tr><tr><td class="">Inimigos cegados por flash</td><td class="n">0,60</td><td class="n">0,70</td><td class="">por flash</td><td class="nw bad">pior que o lobby</td></tr><tr><td class="">Kills em inimigo de lado ou de costas</td><td class="n">23</td><td class="n">22</td><td class="">%</td><td class="nw good">melhor que o lobby</td></tr><tr><td class="">TR: distância do colega mais próximo na morte</td><td class="n">749</td><td class="n">481</td><td class="">unidades</td><td class="nw bad">pior que o lobby</td></tr><tr><td class="">Rounds sobrevividos</td><td class="n">31</td><td class="n">28</td><td class="">%</td><td class="nw good">melhor que o lobby</td></tr></tbody></table></div></div>
+</section>
+
+<section id="mortes">
+  <div class="sh"><span class="i">04 //</span><h2>Mortes sem resposta</h2></div>
+  <p class="find">Os dois se veem, o inimigo atira antes. Em <b>69%</b> das suas mortes por arma você não deu dano em quem te matou (lobby: 63%).</p>
+  <p class="p">Quando viu o inimigo, você teve 320 ms antes de morrer, e quem te matou precisou de 281 ms para te acertar. Nesses duelos, a correção mais lenta decide.</p>
+  <div class="grid">
+    <div class="card"><h3>Como foram essas mortes</h3><div class="chart" id="ch-mortes" style="min-height:220px"></div></div>
+    <div class="card"><h3>Tempos nessas mortes</h3><div class="tw"><table class="t "><thead><tr><th class="">Métrica</th><th class="n">Você</th><th class="n">Lobby</th><th class="">Unidade</th></tr></thead><tbody><tr><td class="">Mortes por arma sem dar dano no matador</td><td class="n">69</td><td class="n">63</td><td class="">%</td></tr><tr><td class="">Tempo do inimigo entre te ver e te acertar</td><td class="n">281</td><td class="n">312</td><td class="">ms</td></tr><tr><td class="">Tempo entre você ver o inimigo e morrer</td><td class="n">320</td><td class="n">398</td><td class="">ms</td></tr><tr><td class="">Morte no primeiro tiro</td><td class="n">47</td><td class="n">45</td><td class="">%</td></tr><tr><td class="">Mortes sem resposta analisadas</td><td class="n">68</td><td class="n">592</td><td class="">mortes</td></tr></tbody></table></div><p class="note">Quando os dois se viram, foi praticamente ao mesmo tempo na maioria dos casos: você não é pego desprevenido mais que o lobby.</p></div>
+  </div>
+</section>
+
+<section id="estilo">
+  <div class="sh"><span class="i">05 //</span><h2>Estilo de jogo</h2></div>
+  <p class="find">Agressivo no CT, lurker isolado no TR.</p>
+  <div class="grid">
+    <div class="card"><h3>Perfil</h3>
+      <p><span class="tag">Rifler</span><span class="tag ct">CT agressivo</span><span class="tag tr">TR lurker</span><span class="tag">Clutch</span></p>
+      <ul class="list">
+        <li><b>Rifler:</b> a AK responde por 36% das suas kills na temporada, e a AWP por 7%.</li>
+        <li><b>Disciplina de CS:GO:</b> só 11% dos seus primeiros tiros de rifle saem em movimento (lobby: 35%). Quando acerta primeiro, você mata em 84% das vezes (lobby: 74%).</li>
+        <li><b>CT agressivo:</b> 15 vitórias e 8 derrotas em primeiros duelos do round, e morte cedo (mediana de 30 s; lobby: 39 s).</li>
+        <li><b>TR lurker:</b> só 4 vitórias e 2 derrotas em primeiros duelos. Morte tarde (48 s; lobby: 34 s) e longe do time (749 unidades do colega mais próximo; lobby: 481).</li>
+        <li><b>Pouca troca e pouca granada:</b> só 12% das suas mortes são vingadas, e você joga 1,05 granada por round (lobby: 1,47).</li>
+        <li><b>Fim de round:</b> 75% dos 1v1 e 30% dos 1v2 ganhos na temporada.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>CT e TR, lado a lado</h3><div class="tw"><table class="t "><thead><tr><th></th><th class="n">CT</th><th class="n">TR</th></tr></thead><tbody><tr><td>K/D</td><td class="n">1,47</td><td class="n">1,46</td></tr><tr><td>Dano por round</td><td class="n">100</td><td class="n">96</td></tr><tr><td>Duelos que viram kill (%)</td><td class="n">82</td><td class="n">86</td></tr><tr><td>Primeiro duelo do round (vitórias–derrotas)</td><td class="n">15–8</td><td class="n">4–2</td></tr><tr><td>Momento da morte (s), você</td><td class="n">30</td><td class="n">48</td></tr><tr><td>Momento da morte (s), lobby</td><td class="n">39</td><td class="n">34</td></tr><tr><td>Colega mais próximo na morte (unidades), você</td><td class="n">771</td><td class="n">749</td></tr><tr><td>Colega mais próximo na morte (unidades), lobby</td><td class="n">802</td><td class="n">481</td></tr></tbody></table></div><h3 style="margin-top:18px">Armas mais usadas</h3><div class="tw"><table class="t "><thead><tr><th class="">Arma</th><th class="n">Kills</th><th class="n">Das suas kills (%)</th><th class="n">HS (%)</th></tr></thead><tbody><tr><td class="">AK-47</td><td class="n">290</td><td class="n">36</td><td class="n">64</td></tr><tr><td class="">M4A4</td><td class="n">154</td><td class="n">19</td><td class="n">55</td></tr><tr><td class="">M4A1-S</td><td class="n">105</td><td class="n">13</td><td class="n">47</td></tr><tr><td class="">USP-S</td><td class="n">70</td><td class="n">9</td><td class="n">83</td></tr><tr><td class="">AWP</td><td class="n">58</td><td class="n">7</td><td class="n">9</td></tr><tr><td class="">Glock-18</td><td class="n">40</td><td class="n">5</td><td class="n">65</td></tr></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="pro">
+  <div class="sh"><span class="i">06 //</span><h2>Profissional mais parecido</h2></div>
+  <p class="find">KSCERATO, da FURIA: lurker e rifler, forte em clutch e no primeiro duelo.</p>
+  <div class="grid">
+    <div class="card"><h3>KSCERATO</h3>
+      <p><span class="tag tr">Lurker</span><span class="tag">Rifler</span><span class="tag">Clutch</span><span class="tag">Primeiro duelo</span></p>
+      <ul class="list">
+        <li>Classificado como <a href="https://winio.ai/analytics/players/kscerato" target="_blank" rel="noopener noreferrer">lurker e rifler</a>, a mesma função que os seus dados mostram.</li>
+        <li>No Major de Colônia de 2026, a <a href="https://leetify.com/pro-hub/player/kscerato" target="_blank" rel="noopener noreferrer">Leetify</a> destacou os clutches e o impacto nos primeiros duelos, os mesmos pontos fortes seus.</li>
+        <li>Indicado a <a href="https://esports.ru/counter-strike-2/news/hltv-predstavili-nominantov-na-zvanie-lyurker-goda/" target="_blank" rel="noopener noreferrer">lurker do ano no HLTV Awards 2026</a>.</li>
+        <li>Sensibilidade: eDPI de 1.070, ou 38,8 cm por giro de 360°.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Onde você difere</h3>
+      <ul class="list">
+        <li><b>ropz</b> é o modelo de lurker no TR, mas no CT é <a href="https://esports-news.co.uk/?p=179173" target="_blank" rel="noopener noreferrer">âncora</a> passivo, o oposto do seu CT. Vale estudar só o TR dele.</li>
+        <li><b>Granadas:</b> profissionais usam muito mais. É o ponto mais distante de qualquer profissional.</li>
+        <li><b>Time:</b> o lurk deles funciona dentro de um time combinado. Na fila solo, o lurk isolado vira morte sem troca.</li>
+        <li><b>O que estudar:</b> as demos do KSCERATO no TR, na Inferno, Dust2 e Mirage: quando ele sai do lurk e onde está quando o time entra no bomb.</li>
+      </ul>
+      <p class="note">A comparação com os profissionais é por função e pontos fortes publicados, não pelas mesmas métricas medidas aqui.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sensibilidade">
+  <div class="sh"><span class="i">07 //</span><h2>Sensibilidade e adaptação</h2></div>
+  <p class="find">Com eDPI de <b>1.424</b>, um giro de 360° pede só <b>29,2 cm</b> de mouse; a mediana dos profissionais é 800.</p>
+  <p class="p">O teste com 0,67 deixa a correção de 5° com mais espaço para a mão.</p>
+  <div class="card"><h3>Você e os profissionais</h3><div class="tw"><table class="t "><thead><tr><th class="">Configuração</th><th class="n">eDPI</th><th class="n">cm por 360°</th><th class="n">mm para corrigir 5°</th><th class="">Fonte</th></tr></thead><tbody><tr><td class="">Você hoje (1600 DPI × 0,89)</td><td class="n">1.424</td><td class="n">29,2</td><td class="n">4,1</td><td class="">Sua configuração informada em 14/12/2026</td></tr><tr><td class="">Teste (1600 DPI × 0,67)</td><td class="n">1.072</td><td class="n">38,8</td><td class="n">5,4</td><td class="">Plano de adaptação</td></tr><tr><td class="">KSCERATO (800 DPI × 1,337)</td><td class="n">1.070</td><td class="n">38,8</td><td class="n">5,4</td><td class=""><a href="https://steamdb.com/en/tools/cs2-pro-settings/kscerato" target="_blank" rel="noopener noreferrer">steamdb.com, demo de 15/11/2026</a></td></tr><tr><td class="">Mediana de 820 profissionais</td><td class="n">800</td><td class="n">52,0</td><td class="n">7,2</td><td class=""><a href="https://turbosmurfs.gg/?p=8777" target="_blank" rel="noopener noreferrer">turbosmurfs.gg, 12/10/2026</a></td></tr><tr><td class="">Profissionais, quartil mais baixo</td><td class="n">704</td><td class="n">59,0</td><td class="n">8,2</td><td class=""><a href="https://turbosmurfs.gg/?p=8777" target="_blank" rel="noopener noreferrer">turbosmurfs.gg, 12/10/2026</a></td></tr><tr><td class="">Profissionais, quartil mais alto</td><td class="n">960</td><td class="n">43,3</td><td class="n">6,0</td><td class=""><a href="https://turbosmurfs.gg/?p=8777" target="_blank" rel="noopener noreferrer">turbosmurfs.gg, 12/10/2026</a></td></tr></tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Partidas com a sensibilidade 0,67 (Competitivo)</h3><p class="note" style="margin:0 0 8px">Datas: partidas 1 e 2 em 14/12/2026.</p><div class="tw"><table class="t "><thead><tr><th></th><th class="n">Antes (sens 0,89)</th><th class="n">Partida 1</th><th class="n">Partida 2</th></tr></thead><tbody><tr><td>Mapa</td><td class="n">6 demos</td><td class="n">Dust2</td><td class="n">Inferno</td></tr><tr><td>Aquecimento (min)</td><td class="n">—</td><td class="n">0</td><td class="n">5</td></tr><tr><td>Kills–mortes</td><td class="n">148–102</td><td class="n">16–18</td><td class="n">27–16</td></tr><tr><td>Tempo até o dano (ms)</td><td class="n">406</td><td class="n">391</td><td class="n">367</td></tr><tr><td>Lobby da partida (ms)</td><td class="n">328</td><td class="n">344</td><td class="n">375</td></tr><tr><td>Duelos que viram kill (%)</td><td class="n">84</td><td class="n">68</td><td class="n">73</td></tr><tr><td>No CT (%)</td><td class="n">82</td><td class="n">77</td><td class="n">81</td></tr><tr><td>No TR (%)</td><td class="n">86</td><td class="n">56</td><td class="n">62</td></tr><tr><td>Kills com HS (%)</td><td class="n">63</td><td class="n">38</td><td class="n">63</td></tr><tr><td>Mortes sem resposta (%)</td><td class="n">69</td><td class="n">53</td><td class="n">33</td></tr></tbody></table></div><p class="note">São poucas partidas ainda: a comparação vale quando chegarem a 10. Na adaptação, compare com a linha de base, porque o lobby do Competitivo é de outro nível.</p></div>
+</section>
+
+<section id="metas">
+  <div class="sh"><span class="i">08 //</span><h2>Metas</h2></div>
+  <p class="find">20k é obrigação, 25k é o alvo.</p>
+  <div class="card"><div class="tw"><table class="t "><thead><tr><th class="">Indicador</th><th class="n">Hoje</th><th class="n">Meta para 20k</th><th class="n">Meta para 25k</th><th class="">Unidade</th></tr></thead><tbody><tr><td class="">Tempo até o dano, diferença para o lobby</td><td class="n">78</td><td class="n">40</td><td class="n">0</td><td class="">ms</td></tr><tr><td class="">Mortes trocadas</td><td class="n">12</td><td class="n">15</td><td class="n">18</td><td class="">%</td></tr><tr><td class="">Granadas por round</td><td class="n">1,05</td><td class="n">1,30</td><td class="n">1,50</td><td class="">por round</td></tr><tr><td class="">Dano por HE</td><td class="n">5,2</td><td class="n">7</td><td class="n">8</td><td class="">de dano</td></tr><tr><td class="">Kills em inimigo de lado ou de costas</td><td class="n">23</td><td class="n">26</td><td class="n">30</td><td class="">%</td></tr><tr><td class="">TR: distância do colega na morte</td><td class="n">749</td><td class="n">600</td><td class="n">500</td><td class="">unidades</td></tr><tr><td class="">Rating HLTV nas últimas 10 partidas</td><td class="n">1,18</td><td class="n">1,10</td><td class="n">1,05</td><td class="">rating</td></tr><tr><td class="">CS Rating</td><td class="n">17.315</td><td class="n">20.000</td><td class="n">25.000</td><td class="">pontos</td></tr></tbody></table></div></div>
+</section>
+
+<details id="metodo">
+  <summary>Como cada número é medido, fontes e ressalvas</summary>
+  <ul class="list" style="margin-top:14px">
+    <li><b>Lobby:</b> os outros 9 jogadores das mesmas partidas. Linha de base: 6 demos (Nuke, Mirage, Inferno, Cobblestone, Dust2 e Ancient) com a sensibilidade 0,89.</li>
+    <li><b>Duelo:</b> começa no primeiro dano de arma de um jogador no outro, sem dano entre os dois nos 2 segundos anteriores. Granada e faca não contam.</li>
+    <li><b>Tempo até o dano:</b> do momento em que o jogo marca o inimigo como avistado até o primeiro dano. Só conta entre 47 ms e 1,5 s. Serve para comparar com o lobby, não como tempo de reação absoluto.</li>
+    <li><b>Distância da mira à cabeça:</b> ângulo entre a mira e a cabeça do inimigo no momento em que ele foi avistado.</li>
+    <li><b>Duelo que vira kill:</b> o inimigo morre em até 3 segundos sem te matar. <b>Morte trocada:</b> quem te matou morre para o seu time em até 5 segundos.</li>
+    <li><b>Primeiro tiro em movimento:</b> primeiro tiro de rifle de uma rajada com velocidade acima de 80 unidades por segundo.</li>
+    <li><b>Lado ou costas:</b> o inimigo estava olhando a mais de 30° da sua direção quando você o avistou.</li>
+    <li><b>Fontes:</b> <a href="https://csstats.gg" target="_blank" rel="noopener noreferrer">csstats.gg</a> (temporada, mapas e armas, lidos em 14/12/2026); demos das partidas analisadas com <a href="https://github.com/LaihoE/demoparser" target="_blank" rel="noopener noreferrer">demoparser2</a>; distribuição do Premier em <a href="https://turbosmurfs.gg/article/cs2-rank-distribution" target="_blank" rel="noopener noreferrer">turbosmurfs.gg</a> e <a href="https://metabot.gg/en/cs2/ranks" target="_blank" rel="noopener noreferrer">metabot.gg</a>; sensibilidade dos profissionais em <a href="https://turbosmurfs.gg/?p=8777" target="_blank" rel="noopener noreferrer">turbosmurfs.gg</a> e <a href="https://steamdb.com/en/tools/cs2-pro-settings/kscerato" target="_blank" rel="noopener noreferrer">steamdb.com</a>.</li>
+    <li><b>Ressalvas:</b> 4 das 5 partidas de Premier da linha de base foram acima da média. Os números do csstats cobrem só as partidas que o site registrou. A projeção de teto e os marcos de distribuição são estimativas.</li>
+  </ul>
+</details>
+<footer>Página pessoal de acompanhamento, atualizada em 15/12/2026. Sem afiliação com a Valve; Counter-Strike é marca da Valve Corporation.</footer>
+</main>
+
+<script>
+const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", "placar": "9:13", "resultado": "Derrota", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 12, "mortes": 17, "hs_pct": 58, "adr": 62, "rating_hltv": 0.83}, {"ordem": 2, "data": "2026-10-11", "mapa": "Inferno", "placar": "4:13", "resultado": "Derrota", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 17, "mortes": 14, "hs_pct": 47, "adr": 102, "rating_hltv": 1.34}, {"ordem": 3, "data": "2026-10-13", "mapa": "Inferno", "placar": "13:3", "resultado": "Vitória", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 7, "mortes": 9, "hs_pct": 43, "adr": 40, "rating_hltv": 0.78}, {"ordem": 4, "data": "2026-10-13", "mapa": "Dust2", "placar": "13:6", "resultado": "Vitória", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 24, "mortes": 10, "hs_pct": 58, "adr": 130, "rating_hltv": 1.94}, {"ordem": 5, "data": "2026-10-21", "mapa": "Nuke", "placar": "9:13", "resultado": "Derrota", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 19, "mortes": 16, "hs_pct": 47, "adr": 101, "rating_hltv": 1.23}, {"ordem": 6, "data": "2026-10-21", "mapa": "Mirage", "placar": "13:9", "resultado": "Vitória", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 23, "mortes": 15, "hs_pct": 61, "adr": 114, "rating_hltv": 1.49}, {"ordem": 7, "data": "2026-11-04", "mapa": "Nuke", "placar": "15:15", "resultado": "Empate", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 35, "mortes": 19, "hs_pct": 57, "adr": 110, "rating_hltv": 1.7}, {"ordem": 8, "data": "2026-11-06", "mapa": "Inferno", "placar": "13:7", "resultado": "Vitória", "cs_rating_antes": null, "cs_rating_depois": null, "kills": 17, "mortes": 11, "hs_pct": 41, "adr": 91, "rating_hltv": 1.43}, {"ordem": 9, "data": "2026-11-06", "mapa": "Cache", "placar": "13:7", "resultado": "Vitória", "cs_rating_antes": 11638, "cs_rating_depois": null, "kills": 20, "mortes": 15, "hs_pct": 60, "adr": 112, "rating_hltv": 1.42}, {"ordem": 10, "data": "2026-11-07", "mapa": "Mirage", "placar": "13:3", "resultado": "Vitória", "cs_rating_antes": 11638, "cs_rating_depois": 12054, "kills": 15, "mortes": 7, "hs_pct": 67, "adr": 104, "rating_hltv": 1.7}, {"ordem": 11, "data": "2026-11-08", "mapa": "Inferno", "placar": "9:13", "resultado": "Derrota", "cs_rating_antes": 12054, "cs_rating_depois": 11947, "kills": 18, "mortes": 17, "hs_pct": 61, "adr": 81, "rating_hltv": 1.07}, {"ordem": 12, "data": "2026-11-08", "mapa": "Mirage", "placar": "5:13", "resultado": "Derrota", "cs_rating_antes": 11947, "cs_rating_depois": 11825, "kills": 22, "mortes": 15, "hs_pct": 68, "adr": 119, "rating_hltv": 1.51}, {"ordem": 13, "data": "2026-11-08", "mapa": "Dust2", "placar": "13:6", "resultado": "Vitória", "cs_rating_antes": 11825, "cs_rating_depois": 12199, "kills": 24, "mortes": 9, "hs_pct": 63, "adr": 129, "rating_hltv": 1.96}, {"ordem": 14, "data": "2026-11-08", "mapa": "Mirage", "placar": "13:3", "resultado": "Vitória", "cs_rating_antes": 12199, "cs_rating_depois": 12566, "kills": 13, "mortes": 8, "hs_pct": 77, "adr": 87, "rating_hltv": 1.47}, {"ordem": 15, "data": "2026-11-10", "mapa": "Dust2", "placar": "13:8", "resultado": "Vitória", "cs_rating_antes": 12566, "cs_rating_depois": 12944, "kills": 25, "mortes": 16, "hs_pct": 64, "adr": 114, "rating_hltv": 1.74}, {"ordem": 16, "data": "2026-11-11", "mapa": "Dust2", "placar": "15:15", "resultado": "Empate", "cs_rating_antes": 12944, "cs_rating_depois": 12892, "kills": 26, "mortes": 22, "hs_pct": 31, "adr": 84, "rating_hltv": 1.28}, {"ordem": 17, "data": "2026-11-14", "mapa": "Ancient", "placar": "4:13", "resultado": "Derrota", "cs_rating_antes": 12892, "cs_rating_depois": 12783, "kills": 16, "mortes": 16, "hs_pct": 44, "adr": 93, "rating_hltv": 1.26}, {"ordem": 18, "data": "2026-11-14", "mapa": "Cache", "placar": "12:1", "resultado": "Vitória", "cs_rating_antes": 12783, "cs_rating_depois": 13135, "kills": 10, "mortes": 7, "hs_pct": 70, "adr": 53, "rating_hltv": 1.12}, {"ordem": 19, "data": "2026-11-15", "mapa": "Inferno", "placar": "13:6", "resultado": "Vitória", "cs_rating_antes": 13135, "cs_rating_depois": 13495, "kills": 21, "mortes": 11, "hs_pct": 62, "adr": 120, "rating_hltv": 1.71}, {"ordem": 20, "data": "2026-11-17", "mapa": "Inferno", "placar": "13:7", "resultado": "Vitória", "cs_rating_antes": 13495, "cs_rating_depois": 13851, "kills": 23, "mortes": 12, "hs_pct": 39, "adr": 107, "rating_hltv": 1.8}, {"ordem": 21, "data": "2026-11-20", "mapa": "Inferno", "placar": "15:15", "resultado": "Empate", "cs_rating_antes": 13851, "cs_rating_depois": 13906, "kills": 32, "mortes": 20, "hs_pct": 56, "adr": 89, "rating_hltv": 1.42}, {"ordem": 22, "data": "2026-11-20", "mapa": "Inferno", "placar": "6:0", "resultado": "Vitória", "cs_rating_antes": 13906, "cs_rating_depois": 14238, "kills": 6, "mortes": 2, "hs_pct": 67, "adr": 87, "rating_hltv": 1.78}, {"ordem": 23, "data": "2026-11-20", "mapa": "Anubis", "placar": "7:13", "resultado": "Derrota", "cs_rating_antes": 14238, "cs_rating_depois": 13908, "kills": 12, "mortes": 17, "hs_pct": 67, "adr": 55, "rating_hltv": 0.83}, {"ordem": 24, "data": "2026-11-20", "mapa": "Dust2", "placar": "15:15", "resultado": "Empate", "cs_rating_antes": 13908, "cs_rating_depois": 13849, "kills": 11, "mortes": 22, "hs_pct": 64, "adr": 46, "rating_hltv": 0.64}, {"ordem": 25, "data": "2026-11-21", "mapa": "Cache", "placar": "13:4", "resultado": "Vitória", "cs_rating_antes": 13849, "cs_rating_depois": 14217, "kills": 13, "mortes": 8, "hs_pct": 77, "adr": 100, "rating_hltv": 1.48}, {"ordem": 26, "data": "2026-11-22", "mapa": "Mirage", "placar": "13:10", "resultado": "Vitória", "cs_rating_antes": 14217, "cs_rating_depois": 14576, "kills": 27, "mortes": 15, "hs_pct": 56, "adr": 117, "rating_hltv": 1.62}, {"ordem": 27, "data": "2026-11-24", "mapa": "Mirage", "placar": "13:10", "resultado": "Vitória", "cs_rating_antes": 14576, "cs_rating_depois": 14950, "kills": 18, "mortes": 18, "hs_pct": 67, "adr": 91, "rating_hltv": 1.09}, {"ordem": 28, "data": "2026-11-27", "mapa": "Nuke", "placar": "13:11", "resultado": "Vitória", "cs_rating_antes": 14950, "cs_rating_depois": 14999, "kills": 23, "mortes": 19, "hs_pct": 57, "adr": 94, "rating_hltv": 1.41}, {"ordem": 29, "data": "2026-11-28", "mapa": "Inferno", "placar": "13:5", "resultado": "Vitória", "cs_rating_antes": 14999, "cs_rating_depois": 15106, "kills": 16, "mortes": 12, "hs_pct": 81, "adr": 87, "rating_hltv": 1.39}, {"ordem": 30, "data": "2026-11-29", "mapa": "Dust2", "placar": "13:4", "resultado": "Vitória", "cs_rating_antes": 15106, "cs_rating_depois": 15525, "kills": 15, "mortes": 7, "hs_pct": 40, "adr": 82, "rating_hltv": 1.53}, {"ordem": 31, "data": "2026-12-01", "mapa": "Nuke", "placar": "9:13", "resultado": "Derrota", "cs_rating_antes": 15525, "cs_rating_depois": 15405, "kills": 15, "mortes": 17, "hs_pct": 67, "adr": 66, "rating_hltv": 0.9}, {"ordem": 32, "data": "2026-12-02", "mapa": "Mirage", "placar": "13:8", "resultado": "Vitória", "cs_rating_antes": 15405, "cs_rating_depois": 15795, "kills": 14, "mortes": 13, "hs_pct": 86, "adr": 64, "rating_hltv": 1.01}, {"ordem": 33, "data": "2026-12-02", "mapa": "Dust2", "placar": "16:14", "resultado": "Vitória", "cs_rating_antes": 15795, "cs_rating_depois": 16192, "kills": 34, "mortes": 21, "hs_pct": 65, "adr": 114, "rating_hltv": 1.67}, {"ordem": 34, "data": "2026-12-06", "mapa": "Dust2", "placar": "6:13", "resultado": "Derrota", "cs_rating_antes": 16192, "cs_rating_depois": 16086, "kills": 12, "mortes": 13, "hs_pct": 50, "adr": 64, "rating_hltv": 0.96}, {"ordem": 35, "data": "2026-12-06", "mapa": "Inferno", "placar": "13:7", "resultado": "Vitória", "cs_rating_antes": 16086, "cs_rating_depois": 16448, "kills": 21, "mortes": 12, "hs_pct": 57, "adr": 94, "rating_hltv": 1.59}, {"ordem": 36, "data": "2026-12-10", "mapa": "Inferno", "placar": "7:13", "resultado": "Derrota", "cs_rating_antes": 16448, "cs_rating_depois": 16203, "kills": 14, "mortes": 14, "hs_pct": 64, "adr": 63, "rating_hltv": 0.98}, {"ordem": 37, "data": "2026-12-10", "mapa": "Inferno", "placar": "6:13", "resultado": "Derrota", "cs_rating_antes": 16203, "cs_rating_depois": 15801, "kills": 15, "mortes": 17, "hs_pct": 67, "adr": 87, "rating_hltv": 1.03}, {"ordem": 38, "data": "2026-12-10", "mapa": "Ancient", "placar": "13:11", "resultado": "Vitória", "cs_rating_antes": 15801, "cs_rating_depois": 16171, "kills": 26, "mortes": 16, "hs_pct": 38, "adr": 89, "rating_hltv": 1.51}, {"ordem": 39, "data": "2026-12-11", "mapa": "Nuke", "placar": "13:4", "resultado": "Vitória", "cs_rating_antes": 16171, "cs_rating_depois": 16532, "kills": 13, "mortes": 13, "hs_pct": 31, "adr": 78, "rating_hltv": 1.02}, {"ordem": 40, "data": "2026-12-11", "mapa": "Inferno", "placar": "13:8", "resultado": "Vitória", "cs_rating_antes": 16532, "cs_rating_depois": 16884, "kills": 14, "mortes": 13, "hs_pct": 57, "adr": 66, "rating_hltv": 1.05}, {"ordem": 41, "data": "2026-12-13", "mapa": "Inferno", "placar": "14:16", "resultado": "Derrota", "cs_rating_antes": 16884, "cs_rating_depois": 16591, "kills": 23, "mortes": 24, "hs_pct": 48, "adr": 81, "rating_hltv": 1.04}, {"ordem": 42, "data": "2026-12-13", "mapa": "Inferno", "placar": "13:7", "resultado": "Vitória", "cs_rating_antes": 16591, "cs_rating_depois": 16952, "kills": 17, "mortes": 13, "hs_pct": 41, "adr": 84, "rating_hltv": 1.25}, {"ordem": 43, "data": "2026-12-13", "mapa": "Dust2", "placar": "13:11", "resultado": "Vitória", "cs_rating_antes": 16952, "cs_rating_depois": 17315, "kills": 21, "mortes": 14, "hs_pct": 43, "adr": 84, "rating_hltv": 1.35}], "teto": [{"inclinacao_por_mil": -0.077, "intercepto": 2.4338, "inclinacao": -7.668029485207146e-05, "rating_em_17315": 1.11, "cs_rating_rating_1": 18700.0, "faixa_p25": 17900.0, "faixa_p75": 19900.0, "faixa_p10": 17300.0, "faixa_p90": 21800.0, "partidas": 35}], "ttd_faixas": [{"faixa": "menos de 2°", "voce_ms": 320, "lobby_ms": 281, "dif_ms": 39, "ic_baixo": -31, "ic_alto": 141, "duelos_voce": 60, "duelos_lobby": 325}, {"faixa": "2° a 5°", "voce_ms": 406, "lobby_ms": 312, "dif_ms": 94, "ic_baixo": 47, "ic_alto": 172, "duelos_voce": 41, "duelos_lobby": 318}, {"faixa": "5° a 10°", "voce_ms": 500, "lobby_ms": 328, "dif_ms": 172, "ic_baixo": 62, "ic_alto": 391, "duelos_voce": 23, "duelos_lobby": 135}, {"faixa": "10° ou mais", "voce_ms": 383, "lobby_ms": 438, "dif_ms": -55, "ic_baixo": -266, "ic_alto": 70, "duelos_voce": 16, "duelos_lobby": 119}], "mortes_tipos": [{"tipo": "Nem viu o inimigo", "voce_pct": 50, "lobby_pct": 47}, {"tipo": "Viu e não atirou", "voce_pct": 25, "lobby_pct": 20}, {"tipo": "Viu, atirou e errou", "voce_pct": 25, "lobby_pct": 33}]};
+(function () {
+  const L = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$', ''], minus: '-' });
+  const num = (v, d = 0) => (v == null || isNaN(+v)) ? '—' : L.format(',.' + d + 'f')(+v);
+  const YOU = '#de7f26', LOBBY = '#5f6b7a', GOAL20 = 20000;
+  const ddmm = (s) => s.split('-').reverse().join('/');
+  const tip = (el) => { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); return t; };
+  const show = (el, t, lines, x, y) => {
+    t.replaceChildren(...lines.map((s, i) => { const d = document.createElement('div'); d.textContent = s; if (!i) d.className = 'h'; return d; }));
+    t.hidden = false;
+    t.style.left = Math.max(0, Math.min(x + 12, el.clientWidth - t.offsetWidth - 2)) + 'px';
+    t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px';
+  };
+  const legend = (el) => {
+    const lg = document.createElement('div'); lg.className = 'legend';
+    for (const [lab, c] of [['Você', YOU], ['Lobby', LOBBY]]) {
+      const s = document.createElement('span'), sw = document.createElement('span');
+      sw.className = 'sw'; sw.style.background = c; s.append(sw, lab); lg.append(s);
+    }
+    el.append(lg);
+  };
+  const ax = (g) => g.attr('class', 'ax');
+
+  function rating(el) {
+    const rows = DATA.partidas.filter((r) => r.cs_rating_depois != null);
+    const pts = [{ x: rows[0].ordem - 1, y: rows[0].cs_rating_antes, r: null }].concat(rows.map((r) => ({ x: r.ordem, y: r.cs_rating_depois, r })));
+    const W = el.clientWidth, H = 280, m = { t: 18, r: 14, b: 36, l: 52 };
+    const x = d3.scaleLinear().domain(d3.extent(pts, (d) => d.x)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([Math.min(11000, d3.min(pts, (d) => d.y)), Math.max(GOAL20 + 500, d3.max(pts, (d) => d.y))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'CS Rating depois de cada partida, com a meta de 20.000');
+    svg.append('g').attr('class', 'gl').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat((d) => num(d))).call(ax);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => num(d))).call(ax).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('class', 'axlab').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('partida da temporada (nº)');
+    svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(GOAL20)).attr('y2', y(GOAL20));
+    svg.append('text').attr('class', 'reflab').attr('x', m.l + 6).attr('y', y(GOAL20) - 6).text('Meta obrigatória: ' + num(GOAL20));
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', YOU).attr('stroke-width', 2).attr('d', d3.line().x((d) => x(d.x)).y((d) => y(d.y)));
+    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (d) => x(d.x)).attr('cy', (d) => y(d.y)).attr('r', 4).attr('fill', YOU).attr('stroke', '#0b0d10').attr('stroke-width', 2);
+    const t = tip(el);
+    svg.append('g').selectAll('rect').data(pts).join('rect').attr('x', (d) => x(d.x) - 8).attr('y', m.t).attr('width', 16).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, d) => show(el, t, d.r ? [ddmm(d.r.data) + ' · ' + d.r.mapa + ' ' + d.r.placar, 'CS Rating: ' + num(d.r.cs_rating_antes) + ' → ' + num(d.r.cs_rating_depois), 'Rating HLTV: ' + num(d.r.rating_hltv, 2) + ' · ' + d.r.kills + '–' + d.r.mortes] : ['Primeiro CS Rating exibido', num(d.y)], x(d.x), y(d.y)))
+      .on('pointerleave', () => { t.hidden = true; });
+  }
+
+  function teto(el) {
+    const t0 = DATA.teto[0], pts = DATA.partidas.filter((r) => r.cs_rating_antes != null);
+    const W = el.clientWidth, H = 340, m = { t: 18, r: 16, b: 36, l: 44 };
+    const x = d3.scaleLinear().domain([11000, 22500]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0.5, 2.1]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Rating HLTV de cada partida contra o CS Rating antes dela, com a tendência');
+    svg.append('g').attr('class', 'gl').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('rect').attr('class', 'band').attr('x', x(t0.faixa_p25)).attr('width', Math.max(0, x(t0.faixa_p75) - x(t0.faixa_p25))).attr('y', m.t).attr('height', H - m.t - m.b);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 100))).tickFormat((d) => num(d))).call(ax);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => num(d, 1))).call(ax).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('class', 'axlab').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('CS Rating antes da partida');
+    svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(1)).attr('y2', y(1));
+    svg.append('text').attr('class', 'reflab').attr('x', m.l + 6).attr('y', y(1) + 14).text('1,0 = média do lobby');
+    const f = (v) => t0.intercepto + t0.inclinacao * v;
+    svg.append('line').attr('stroke', YOU).attr('stroke-width', 2).attr('stroke-dasharray', '6 4').attr('x1', x(11000)).attr('x2', x(22500)).attr('y1', y(f(11000))).attr('y2', y(f(22500)));
+    svg.append('line').attr('class', 'ref').attr('x1', x(t0.cs_rating_rating_1)).attr('x2', x(t0.cs_rating_rating_1)).attr('y1', m.t).attr('y2', H - m.b);
+    const t = tip(el);
+    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.cs_rating_antes)).attr('cy', (r) => y(r.rating_hltv)).attr('r', 4.5).attr('fill', LOBBY).attr('stroke', '#0b0d10').attr('stroke-width', 2)
+      .on('pointerenter', (ev, r) => show(el, t, [ddmm(r.data) + ' · ' + r.mapa + ' ' + r.placar, 'CS Rating antes: ' + num(r.cs_rating_antes), 'Rating HLTV: ' + num(r.rating_hltv, 2)], x(r.cs_rating_antes), y(r.rating_hltv)))
+      .on('pointerleave', () => { t.hidden = true; });
+  }
+
+  function faixas(el) {
+    legend(el);
+    const rows = DATA.ttd_faixas, keys = [['voce_ms', YOU], ['lobby_ms', LOBBY]];
+    const W = el.clientWidth, H = 260, m = { t: 22, r: 8, b: 40, l: 40 };
+    const x0 = d3.scaleBand().domain(rows.map((r) => r.faixa)).range([m.l, W - m.r]).paddingInner(0.25).paddingOuter(0.1);
+    const x1 = d3.scaleBand().domain(keys.map((k) => k[0])).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.voce_ms, r.lobby_ms)) * 1.15]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Tempo até o dano, você e o lobby, por correção da mira');
+    svg.append('g').attr('class', 'gl').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((d) => num(d))).call(ax).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(8)).call(ax).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('class', 'axlab').attr('x', m.l).attr('y', 12).text('ms');
+    const t = tip(el);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(${x0(r.faixa)},0)`);
+    for (const [k, c] of keys) {
+      g.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth()).attr('y', (r) => y(r[k])).attr('height', (r) => y(0) - y(r[k])).attr('fill', c)
+        .on('pointerenter', (ev, r) => show(el, t, [r.faixa + ' de correção', 'Você: ' + num(r.voce_ms) + ' ms (' + num(r.duelos_voce) + ' duelos)', 'Lobby: ' + num(r.lobby_ms) + ' ms (' + num(r.duelos_lobby) + ' duelos)', 'Diferença: ' + num(r.dif_ms) + ' ms (IC 95%: ' + num(r.ic_baixo) + ' a ' + num(r.ic_alto) + ')'], x0(r.faixa) + x1(k), y(r[k])))
+        .on('pointerleave', () => { t.hidden = true; });
+      g.append('text').attr('class', 'val').attr('x', x1(k) + x1.bandwidth() / 2).attr('y', (r) => y(r[k]) - 5).attr('text-anchor', 'middle').text((r) => num(r[k]));
+    }
+  }
+
+  function mortes(el) {
+    legend(el);
+    const rows = DATA.mortes_tipos, keys = [['voce_pct', YOU], ['lobby_pct', LOBBY]];
+    const W = el.clientWidth, lw = Math.min(150, W * 0.38), H = rows.length * 64 + 16, m = { t: 6, r: 44, b: 10, l: lw };
+    const y0 = d3.scaleBand().domain(rows.map((r) => r.tipo)).range([m.t, H - m.b]).paddingInner(0.3);
+    const y1 = d3.scaleBand().domain(keys.map((k) => k[0])).range([0, y0.bandwidth()]).padding(0.1);
+    const x = d3.scaleLinear().domain([0, Math.max(60, d3.max(rows, (r) => Math.max(r.voce_pct, r.lobby_pct)))]).range([m.l, W - m.r]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Como foram as mortes sem dar dano no matador, você e o lobby');
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'cat').attr('x', 0).attr('y', (r) => y0(r.tipo) + y0.bandwidth() / 2 + 4).text((r) => r.tipo);
+    const t = tip(el);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y0(r.tipo)})`);
+    for (const [k, c] of keys) {
+      g.append('rect').attr('x', m.l).attr('y', y1(k)).attr('height', y1.bandwidth()).attr('width', (r) => Math.max(0, x(r[k]) - m.l)).attr('fill', c)
+        .on('pointerenter', (ev, r) => show(el, t, [r.tipo, 'Você: ' + num(r.voce_pct) + '%', 'Lobby: ' + num(r.lobby_pct) + '%'], x(r[k]), y0(r.tipo) + y1(k)))
+        .on('pointerleave', () => { t.hidden = true; });
+      g.append('text').attr('class', 'val').attr('x', (r) => x(r[k]) + 6).attr('y', y1(k) + y1.bandwidth() / 2 + 4).text((r) => num(r[k]) + '%');
+    }
+  }
+
+  const charts = [['ch-rating', rating], ['ch-teto', teto], ['ch-faixas', faixas], ['ch-mortes', mortes]];
+  function drawAll() {
+    for (const [id, fn] of charts) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.replaceChildren();
+      if (!window.d3) { el.textContent = 'Não foi possível carregar o gráfico.'; continue; }
+      fn(el);
+    }
+  }
+  let w = 0, timer;
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (document.body.clientWidth !== w) { w = document.body.clientWidth; drawAll(); } }, 150); });
+  w = document.body.clientWidth;
+  drawAll();
+})();
+</script>
+</body>
+</html>
