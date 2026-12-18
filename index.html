@@ -767,28 +767,58 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
     if (!reduce && mainEl) { mainEl.classList.remove('slide-l', 'slide-r'); void mainEl.offsetWidth; mainEl.classList.add(step > 0 ? 'slide-l' : 'slide-r'); }
     return true;
   }
-  function blocked(el) {
+  // trava só onde o dedo precisa rolar algo para o lado (tabela larga, faixa de rounds, subabas)
+  function scrollerOf(el) {
     for (let n = el; n && n !== document.body; n = n.parentElement) {
-      if (n.matches && n.matches('.tw, .bar2, .rs, .chart, .seg, .track, input, textarea, select')) return true;
-      if (n.scrollWidth > n.clientWidth + 2) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+      if (n.scrollWidth > n.clientWidth + 2) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return n; }
     }
-    return false;
+    return null;
   }
-  let sx = 0, sy = 0, st = 0, armed = false;
+  function canScroll(sc, fingerLeft) {
+    if (!sc) return false;
+    return fingerLeft ? sc.scrollLeft < sc.scrollWidth - sc.clientWidth - 1 : sc.scrollLeft > 1;
+  }
+  let sx = 0, sy = 0, st = 0, dx = 0, state = 'off', sc = null;
+  function resetDrag(animate) {
+    if (!mainEl) return;
+    mainEl.style.transition = animate ? 'transform .18s ease-out, opacity .18s ease-out' : '';
+    mainEl.style.transform = ''; mainEl.style.opacity = '';
+  }
   document.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) { armed = false; return; }
+    state = 'off';
+    if (e.touches.length !== 1 || e.target.closest('input, textarea, select')) return;
     const tt = e.touches[0];
-    sx = tt.clientX; sy = tt.clientY; st = Date.now();
-    armed = sx > 24 && sx < window.innerWidth - 24 && !blocked(e.target);
+    if (tt.clientX < 20 || tt.clientX > window.innerWidth - 20) return; // bordas: gesto de voltar do celular
+    sx = tt.clientX; sy = tt.clientY; st = Date.now(); dx = 0; sc = scrollerOf(e.target); state = 'wait';
   }, { passive: true });
-  document.addEventListener('touchmove', (e) => { if (armed && e.touches.length !== 1) armed = false; }, { passive: true });
-  document.addEventListener('touchend', (e) => {
-    if (!armed) return;
-    armed = false;
-    const tt = e.changedTouches[0], dx = tt.clientX - sx, dy = tt.clientY - sy;
-    if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-    goGroup(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (state === 'off') return;
+    if (e.touches.length !== 1) { state = 'off'; resetDrag(true); return; }
+    const tt = e.touches[0], mx = tt.clientX - sx, my = tt.clientY - sy;
+    if (state === 'wait') {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(mx) < Math.abs(my) * 1.15 || canScroll(sc, mx < 0)) { state = 'off'; return; }
+      state = 'drag';
+    }
+    dx = mx;
+    if (e.cancelable) e.preventDefault(); // segura a rolagem vertical enquanto arrasta para o lado
+    const has = ORDER[ORDER.indexOf(groupOf[current]) + (dx < 0 ? 1 : -1)];
+    if (mainEl && !reduce) {
+      mainEl.style.transition = '';
+      mainEl.style.transform = 'translateX(' + (dx * (has ? 0.45 : 0.12)).toFixed(1) + 'px)';
+      mainEl.style.opacity = has ? String(1 - Math.min(Math.abs(dx) / 700, 0.3)) : '';
+    }
+  }, { passive: false });
+  function endDrag() {
+    if (state !== 'drag') { state = 'off'; return; }
+    state = 'off';
+    const v = Math.abs(dx) / Math.max(1, Date.now() - st);
+    const go = Math.abs(dx) >= 60 || (Math.abs(dx) >= 30 && v >= 0.3);
+    if (go && goGroup(dx < 0 ? 1 : -1)) { resetDrag(false); return; }
+    resetDrag(true);
+  }
+  document.addEventListener('touchend', endDrag, { passive: true });
+  document.addEventListener('touchcancel', () => { state = 'off'; resetDrag(true); }, { passive: true });
   // dica uma única vez, só em telas de toque
   try {
     if (window.matchMedia('(pointer: coarse)').matches && !localStorage.getItem('dica-deslizar')) {
