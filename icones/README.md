@@ -1,6 +1,6 @@
-# Ícones das armas
+# Ícones das armas e dos mapas
 
-Coloque aqui os ícones das armas. A página procura os arquivos sozinha: assim que você enviar um arquivo com o nome certo, ele aparece no site depois que o GitHub Pages atualizar (alguns minutos). Não precisa mexer em mais nada. A arma que não tiver arquivo continua com a silhueta genérica.
+Coloque aqui os ícones das armas e dos mapas. A página procura os arquivos sozinha: assim que você enviar um arquivo com o nome certo, ele aparece no site depois que o GitHub Pages atualizar (alguns minutos). Não precisa mexer em mais nada. A arma que não tiver arquivo continua com a silhueta genérica.
 
 ## Como enviar pelo GitHub
 
@@ -64,3 +64,9 @@ Cuidado com as M4: `weapon_m4a1` é a **M4A4**, e a M4A1-S é `weapon_m4a1_silen
 `weapon_bizon.png` (PP-Bizon), `weapon_hkp2000.png` (P2000), `weapon_revolver.png` (R8), `weapon_taser.png` (Zeus), `weapon_knife_m9_bayonet.png` (faca), `weapon_decoy.png` (decoy) e `weapon_inferno.png` (fogo).
 
 Se preferir SVG, use o mesmo nome com `.svg` (por exemplo, `weapon_nova.svg`).
+
+## Mapas
+
+O nome do arquivo é `de_` mais o nome do mapa, em PNG: `de_inferno.png`, `de_dust2.png`, `de_mirage.png`, `de_nuke.png`, `de_ancient.png`, `de_anubis.png`, `de_cache.png`, `de_train.png`, `de_overpass.png`, `de_vertigo.png`. A Cobblestone usa `de_cbble.png`.
+
+Ícones coloridos funcionam bem. O site mostra o mapa num quadrado de 18 a 22 px, sem distorcer. Mapa sem arquivo aparece só com o nome.
