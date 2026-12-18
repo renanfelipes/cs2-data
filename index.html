@@ -835,7 +835,7 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
     const by = {};
     document.querySelectorAll('[data-arma]').forEach((e) => { const k = e.dataset.arma; if (k) (by[k] = by[k] || []).push(e); });
     for (const k in by) {
-      const tries = ['svg', 'png'].map((x) => 'icones/' + k + '.' + x);
+      const tries = ['png', 'svg'].map((x) => 'icones/' + k + '.' + x);
       (function next(i) {
         if (i >= tries.length) return;
         const im = new Image();
