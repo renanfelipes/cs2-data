@@ -198,6 +198,11 @@ h3{font-family:var(--b);font-weight:600;font-size:15px;margin:0 0 10px;color:var
 .rc .rk{font-size:10.5px;color:var(--you);min-height:13px}
 .rc:focus-visible,.rc:hover{border-color:var(--you)}
 @media (max-width:640px){.minis{grid-template-columns:repeat(3,minmax(0,1fr))}.minis b{font-size:18px}.dpts li{grid-template-columns:1fr;gap:2px}.dhead .dscore{font-size:42px}}
+main.slide-l{animation:slideL .2s ease-out}main.slide-r{animation:slideR .2s ease-out}
+@keyframes slideL{from{transform:translateX(28px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes slideR{from{transform:translateX(-28px);opacity:.35}to{transform:none;opacity:1}}
+.hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;background:var(--s2);border:1px solid var(--you);color:var(--fg);font-size:13.5px;padding:9px 14px;border-radius:2px;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){main.slide-l,main.slide-r{animation:none}}
 footer{color:var(--muted);font-size:12.5px;margin:48px 0 32px;border-top:1px solid var(--line);padding-top:14px}
 @media (max-width:1050px){.quad.tri{grid-template-columns:repeat(2,minmax(0,1fr))}.score{grid-template-columns:repeat(4,minmax(0,1fr))}.score div:nth-child(5){border-left:0}.score div:nth-child(n+5){border-top:1px solid var(--line)}
   .quad{grid-template-columns:repeat(2,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -717,6 +722,7 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
   for (const [g, items] of Object.entries(GROUPS)) for (const [id] of items) groupOf[id] = g;
   const ids = Object.keys(groupOf);
   const subs = document.getElementById('subs');
+  const ORDER = Object.keys(GROUPS), lastOf = {};
   let current = null;
   function renderSubs(g, id) {
     subs.replaceChildren();
@@ -735,6 +741,7 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
     if (!ids.includes(id)) id = 'visao';
     current = id;
     const g = groupOf[id];
+    lastOf[g] = id;
     for (const b of document.querySelectorAll('.groups button')) b.setAttribute('aria-current', String(b.dataset.group === g));
     renderSubs(g, id);
     if (id === 'demos') { try { demoDetail(sub); } catch (e) { console.error(e); } }
@@ -748,6 +755,50 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
     const hh = a ? a.getAttribute('href').slice(1) : '';
     if (a && ids.includes(hh.split('/')[0])) { ev.preventDefault(); open(hh, true); if (!(hh.startsWith('demos/') && current === 'demos' && document.getElementById('demo-list').contains(a))) window.scrollTo({ top: 0 }); }
   });
+
+  // celular: deslizar na horizontal troca de seção (Painel, Temporada, Demos, Plano)
+  const mainEl = document.querySelector('main');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function goGroup(step) {
+    const i = ORDER.indexOf(groupOf[current]), ng = ORDER[i + step];
+    if (!ng) return false;
+    open(lastOf[ng] || GROUPS[ng][0][0], true);
+    window.scrollTo({ top: 0 });
+    if (!reduce && mainEl) { mainEl.classList.remove('slide-l', 'slide-r'); void mainEl.offsetWidth; mainEl.classList.add(step > 0 ? 'slide-l' : 'slide-r'); }
+    return true;
+  }
+  function blocked(el) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.matches && n.matches('.tw, .bar2, .rs, .chart, .seg, .track, input, textarea, select')) return true;
+      if (n.scrollWidth > n.clientWidth + 2) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+    }
+    return false;
+  }
+  let sx = 0, sy = 0, st = 0, armed = false;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { armed = false; return; }
+    const tt = e.touches[0];
+    sx = tt.clientX; sy = tt.clientY; st = Date.now();
+    armed = sx > 24 && sx < window.innerWidth - 24 && !blocked(e.target);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (armed && e.touches.length !== 1) armed = false; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!armed) return;
+    armed = false;
+    const tt = e.changedTouches[0], dx = tt.clientX - sx, dy = tt.clientY - sy;
+    if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    goGroup(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  // dica uma única vez, só em telas de toque
+  try {
+    if (window.matchMedia('(pointer: coarse)').matches && !localStorage.getItem('dica-deslizar')) {
+      const d = document.createElement('div'); d.className = 'hint'; d.setAttribute('role', 'status');
+      d.textContent = 'Deslize para os lados para trocar de seção.';
+      document.body.append(d);
+      setTimeout(() => d.remove(), 4000);
+      localStorage.setItem('dica-deslizar', '1');
+    }
+  } catch (e) { /* sem armazenamento: segue sem a dica */ }
   window.addEventListener('hashchange', () => open(location.hash.slice(1), false));
   for (const b of document.querySelectorAll('.seg button[data-m]')) b.addEventListener('click', () => {
     metric = b.dataset.m;
