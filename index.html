@@ -296,7 +296,16 @@ footer{color:var(--muted);font-size:12.5px;margin:48px 0 32px;border-top:1px sol
 .lance.top1 .kseq{max-width:none}
 .lance.top1 .kn{width:92px;font-size:13px}.lance.top1 .kn .kw{height:50px}.lance.top1 .kn .kw img{max-width:76px;max-height:27px}
 .lance.top1 .kg{height:50px;max-width:260px;font-size:12.5px}.lance.top1 .kg::before{top:25px}.lance.top1 .kg span{top:3px}
+.hsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.hsc{background:var(--s1);border:1px solid var(--line);border-radius:2px;padding:12px 14px;min-width:0}
+.hsc p{margin:4px 0 0;font-size:14px}
+.hsc .lm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.hsc .lm a{display:inline-flex;align-items:center}
+.hsc .hst{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hsc .hst b{font-family:var(--d);font-weight:700;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hsc .hst img{max-width:66px;max-height:22px;object-fit:contain}
 @media (max-width:560px){
+  .hsg{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc{padding:10px}
   .lance{grid-template-columns:minmax(0,1fr)}.lance .rk{font-size:15px;margin-bottom:2px}
   .kseq .kn,.lance.top1 .kn{width:50px;font-size:10.5px}.kseq .kn .kw img,.lance.top1 .kn .kw img{max-width:42px;max-height:15px}
   .lance.top1{padding:14px}.lance.top1 h4{font-size:22px}.lance.top1 .kn .kw,.lance.top1 .kg{height:38px}.lance.top1 .kg::before{top:19px}.lance.top1 .kg{font-size:11px}.lance.top1 .kg span{top:0}
@@ -422,12 +431,15 @@ footer{color:var(--muted);font-size:12.5px;margin:48px 0 32px;border-top:1px sol
   <p class="find" id="hl-find"></p>
   <div id="hl-top1"></div>
   <div class="card"><h3>Do 2º ao 10º</h3><div id="hl-top"></div></div>
-  <h3 class="fh">Todos os lances mapeados</h3>
+  <h3 class="fh">Todos os highlights</h3>
   <div class="seg" role="group" aria-label="Filtro de lances" id="hl-seg"></div>
   <div id="hl-all"></div>
+  <h3 class="fh" id="hs-tit">Só HS</h3>
+  <p class="p" id="hs-sub"></p>
+  <div class="hsg" id="hs-all"></div>
   <div class="card" style="margin-top:12px"><h3>Como ver um lance na demo</h3>
     <p class="p">Abra a demo da partida no CS2, toque em "Copiar comando" e cole no console. A demo para 5 segundos antes da primeira kill, já na visão certa.</p>
-    <p class="note">Entram só os lances do Banco de lances, a planilha do fragmovie. A ordem segue a nota dada na planilha; enquanto não há nota, vale a dificuldade: número de kills, clutch vencido, velocidade, HS e one taps, kill pela smoke, pela parede ou no ar. O lugar embaixo de cada arma é onde o inimigo estava.</p></div>
+    <p class="note">Entram só os lances do Banco de lances, a planilha do fragmovie, que alimenta dois vídeos: um de highlights e um só de HS. A ordem segue a nota dada na planilha; enquanto não há nota, vale a dificuldade: número de kills, clutch vencido, velocidade, HS e one taps, kill pela smoke, pela parede ou no ar. O lugar embaixo de cada arma é onde o inimigo estava.</p></div>
 </section>
 
 <section class="panel" id="forcas" role="tabpanel" aria-label="Fortes e fracos">
@@ -957,6 +969,15 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
     const base = (n === 5 ? 'Ace' : n + ' kills') + (g ? ' em clutch 1v' + g[1] : seg1(l) <= 10 ? ' em ' + num(seg1(l), 1) + ' s' : '');
     return base + (hs ? ', ' + (n === 2 ? 'as duas' : 'todas') + ' na cabeça' : '') + (p ? ', clutch 1v' + p[1] + ' perdido' : '');
   }
+  function cmdBt(l) {
+    const bt = E('button', { class: 'lcmd', type: 'button' }, 'Copiar comando');
+    bt.addEventListener('click', () => {
+      const ok = () => { bt.textContent = 'Comando copiado'; setTimeout(() => { bt.textContent = 'Copiar comando'; }, 2000); };
+      const no = () => { bt.replaceWith(E('code', null, l.comando)); };
+      if (navigator.clipboard) navigator.clipboard.writeText(l.comando).then(ok, no); else no();
+    });
+    return bt;
+  }
   function lanceEl(l, rk, cls) {
     const seq = E('ol', { class: 'kseq' + (l.ks.length > 4 ? ' k5' : '') });
     l.ks.forEach((k, i) => {
@@ -968,31 +989,35 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
       seq.append(E('li', { class: 'kn' + (k.hs ? ' hs' : ''), 'data-tip': (ARMA[k.arma] || k.arma) + (k.hs ? ', na cabeça' : '') + '|Inimigo: ' + lug + '|Distância: ' + k.m + ' m' + (k.smoke ? '|Através da smoke' : '') + (k.parede ? '|Através da parede' : '') + (k.ar ? '|Você no ar' : '') },
         E('span', { class: 'kw' }, im), E('span', { class: 'km' }, mk || ' '), lug));
     });
-    const bt = E('button', { class: 'lcmd', type: 'button' }, 'Copiar comando');
-    bt.addEventListener('click', () => {
-      const ok = () => { bt.textContent = 'Comando copiado'; setTimeout(() => { bt.textContent = 'Copiar comando'; }, 2000); };
-      const no = () => { bt.replaceWith(E('code', null, l.comando)); };
-      if (navigator.clipboard) navigator.clipboard.writeText(l.comando).then(ok, no); else no();
-    });
+    const bt = cmdBt(l);
     return E('article', { class: 'lance' + (cls ? ' ' + cls : rk ? '' : ' sem') }, E('div', { class: 'rk' }, rk || ''),
       E('div', null, E('h4', null, lanceTit(l)),
         E('p', { class: 'lm' }, E('a', { href: '#demos/' + l.demo }, mico(l.mapa), l.mapa + ' ' + l.placar), E('span', null, (aprox(l) ? '~' : '') + ddmm(l.data) + ', round ' + l.round), E('span', { class: 'td-' + l.lado.toLowerCase() }, l.lado),
           E('span', { class: l.venceu ? 'good' : 'bad' }, l.venceu ? 'round vencido' : 'round perdido'), l.modo !== 'Premier' ? E('span', { class: 'tag' }, l.modo) : null, l.nota ? E('span', null, 'nota ' + l.nota) : null),
         seq, bt));
   }
-  const HLF = [['Todos', () => true], ['4 kills ou mais', (l) => l.ks.length >= 4], ['3 kills', (l) => l.ks.length === 3], ['Clutches vencidos', (l) => /Clutch 1v/.test(l.tipo)], ['Um one tap ou mais', (l) => l.tipo === 'One tap' || /one tap/.test(l.detalhes)], ['Smoke, parede ou no ar', (l) => l.ks.some((k) => k.smoke || k.parede || k.ar)]];
+  const soHS = (l) => l.ks.length === 1 && l.ks[0].hs;   // kill única na cabeça: vai para o vídeo só de HS
+  const HLL = DATA.lances.filter((l) => !soHS(l)), HSL = DATA.lances.filter(soHS).sort((a, b) => b.ks[0].m - a.ks[0].m);
+  const HLF = [['Todos', () => true], ['4 kills ou mais', (l) => l.ks.length >= 4], ['3 kills', (l) => l.ks.length === 3], ['Clutches vencidos', (l) => /Clutch 1v/.test(l.tipo)], ['Com one tap', (l) => /one tap/.test(l.detalhes)], ['Smoke, parede ou no ar', (l) => l.ks.some((k) => k.smoke || k.parede || k.ar)]];
   let hlf = 0;
+  function hsEl(l) {
+    const k = l.ks[0], mk = [l.tipo === 'One tap' ? 'one tap' : null, k.smoke ? 'pela smoke' : null, k.parede ? 'pela parede' : null, k.ar ? 'no ar' : null].filter(Boolean).join(', ');
+    const im = E('img', { src: 'icones/weapon_' + k.arma + '.png', alt: ARMA[k.arma] || k.arma, loading: 'lazy' });
+    im.onerror = () => im.replaceWith(ARMA[k.arma] || k.arma);
+    return E('article', { class: 'hsc' }, E('div', { class: 'hst' }, E('b', null, k.m + ' m'), im), E('p', null, (LUG[k.lugar] || k.lugar) + (mk ? ', ' + mk : '')),
+      E('p', { class: 'lm' }, E('a', { href: '#demos/' + l.demo }, mico(l.mapa), l.mapa), E('span', null, (aprox(l) ? '~' : '') + ddmm(l.data) + ', round ' + l.round)), cmdBt(l));
+  }
   function hlAll() {
-    const box = document.getElementById('hl-all'), rows = DATA.lances.filter(HLF[hlf][1]);
+    const box = document.getElementById('hl-all'), rows = HLL.filter(HLF[hlf][1]);
     const by = d3.groups(rows, (l) => l.demo).sort((a, b) => d3.descending(a[1][0].data, b[1][0].data));
     box.replaceChildren(...by.map(([, g]) => E('div', { class: 'card', style: 'margin-top:12px' }, E('h3', null, g[0].mapa + ' ' + g[0].placar + ', ' + ddmm(g[0].data)), ...[...g].sort((a, b) => a.round - b.round).map((l) => lanceEl(l)))));
   }
-  if (DATA.lances.length) document.getElementById('hl-painel').append(lanceEl(DATA.lances[0]), E('p', { class: 'sub' }, E('a', { href: '#highlights' }, 'Ver os ' + DATA.lances.length + ' lances')));
+  if (DATA.lances.length) document.getElementById('hl-painel').append(lanceEl(DATA.lances[0]), E('p', { class: 'sub' }, E('a', { href: '#highlights' }, 'Ver todos os lances')));
   function highlights() {
-    const L = DATA.lances, top = document.getElementById('hl-top');
+    const L = HLL, top = document.getElementById('hl-top');
     if (top.childElementCount) return;
-    const c = (f) => L.filter(f).length, nd = new Set(L.map((l) => l.demo)).size;
-    document.getElementById('hl-find').replaceChildren(E('b', null, L.length + ' lances'), ' de ' + nd + ' partidas: ' + c((l) => l.ks.length === 5) + ' aces, ' + c((l) => l.ks.length === 4) + ' rounds de 4 kills, ' + c((l) => l.ks.length === 3) + ' de 3 e ' + c((l) => /Clutch 1v/.test(l.tipo)) + ' clutches vencidos.' + (nd < DATA.demos.length ? ' As outras ' + (DATA.demos.length - nd) + ' demos ainda vão ser mapeadas.' : ''));
+    const c = (f) => L.filter(f).length, nd = new Set(DATA.lances.map((l) => l.demo)).size;
+    document.getElementById('hl-find').replaceChildren(E('b', null, L.length + ' highlights'), ' e ', E('b', null, HSL.length + ' HS'), ' de ' + nd + ' partidas: ' + c((l) => l.ks.length === 5) + ' aces, ' + c((l) => l.ks.length === 4) + ' rounds de 4 kills, ' + c((l) => l.ks.length === 3) + ' de 3 e ' + c((l) => /Clutch 1v/.test(l.tipo)) + ' clutches vencidos.' + (nd < DATA.demos.length ? ' As outras ' + (DATA.demos.length - nd) + ' demos ainda vão ser mapeadas.' : ''));
     document.getElementById('hl-top1').append(lanceEl(L[0], '', 'top1'));
     L.slice(1, 10).forEach((l, i) => top.append(lanceEl(l, String(i + 2) + 'º')));
     const seg = document.getElementById('hl-seg');
@@ -1002,6 +1027,9 @@ const DATA = {"partidas": [{"ordem": 1, "data": "2026-10-06", "mapa": "Mirage", 
       seg.append(b);
     });
     hlAll();
+    document.getElementById('hs-tit').textContent = 'Só HS (' + HSL.length + ')';
+    document.getElementById('hs-sub').textContent = 'Kills únicas na cabeça, do tiro mais longe para o mais perto.';
+    document.getElementById('hs-all').append(...HSL.map(hsEl));
   }
 
   const GROUPS = {
